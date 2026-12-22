@@ -1,0 +1,15 @@
+{
+  "document": "M-Base V5.00 M200 Control System - User Manual",
+  "document_id": "TD222-27-EN",
+  "filename": "EN_M200_M-Base_User-Manual_V5-00.pdf",
+  "sha256": "c2eeb8f89d6d24345b00071e5e52af9514149b12b9f0b9a0eac01f8403b8fd23",
+  "pdf_pages": 5300,
+  "chapter": "14.2",
+  "first_page": 2880,
+  "last_page": 3927,
+  "section_count": 1129,
+  "function_count": 364,
+  "fb_count": 180,
+  "library_group_count": 15,
+  "index_method": "All 1048 PDF page footers checked; left-aligned numbered headings excluding quotation-prefixed cross references; end page inclusive and approximate; same-page boundaries overlap. Counts refer to distinct indexed function/FB heading records, not unique APIs. Parameter and constant hints are extraction candidates, not verified declarations."
+}

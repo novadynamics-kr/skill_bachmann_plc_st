@@ -1,0 +1,6 @@
+TYPE ExampleStatusType :
+STRUCT
+    Active : BOOL;      (* 동작 상태 *)
+    CounterValue : UDINT; (* 카운터 값 *)
+END_STRUCT
+END_TYPE

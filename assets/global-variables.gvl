@@ -1,0 +1,3 @@
+VAR_GLOBAL
+    ExampleStatus : BOOL := FALSE; (* 전역 상태 예시 *)
+END_VAR

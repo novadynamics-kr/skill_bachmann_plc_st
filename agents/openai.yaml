@@ -1,0 +1,14 @@
+interface:
+  display_name: Bachmann PLC ST Engineer
+  short_description: Bachmann ST syntax, libraries and code review
+  default_prompt: Use $bachmann-plc-st to write and verify Bachmann PLC Structured
+    Text.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true
