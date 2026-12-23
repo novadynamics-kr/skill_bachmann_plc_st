@@ -13,6 +13,8 @@ When the user asks to register a FAQ, add the verified answer to the same file. 
 
 ## Evidence and scope
 
+- For ST generation and review, read [Bachmann ST rules](references/project-syntax.md) before using templates or interpreting validator warnings. Verify pin names against the linked library declarations.
+
 - Use TD222-27-EN, M-Base V5.00, Chapter 14.2, printed/PDF pp. 2880–3927 as the baseline. Read [manual-index.md](references/manual-index.md) and [source-manifest.json](references/source-manifest.json) for navigation/version.
 - For PLC task priority settings (including IEC task priority), consult and cite the M-Base V5.00 user manual, M200 > 17 Extended system description > 17.2 Operating systems MCore and M1OS > 17.2.2 Priorities. Use the M-PLC User Manual for additional details about the task configuration dialog.
 - Consult existing project declarations, installed library interfaces (.pli), library versions, target firmware, and actual compiler diagnostics. Prefer the actual target declarations for interface compatibility and explain differences from this manual.
@@ -36,4 +38,4 @@ When the user asks to register a FAQ, add the verified answer to the same file. 
 
 ## Examples and templates
 
-Use the generic templates under `assets/` only as starting shapes; adapt POU file boundaries to existing SolutionCenter files. They are not compiler-certified. Use reviewed examples in standard-library.md for the actual Bachmann pin spellings. 
+Use the generic templates under `assets/` only as starting shapes; adapt POU file boundaries to existing SolutionCenter files. They are not compiler-certified. Use the installed library declaration for actual pin names. Treat standard-library.md as versioned examples and consult validation-rules.md for --edge-pins. 

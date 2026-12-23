@@ -6,3 +6,4 @@ VAR
 END_VAR
 Timer(IN := Request, PT := T#1s);
 Ready := Timer.Q;
+END_PROGRAM

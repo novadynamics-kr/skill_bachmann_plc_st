@@ -15,7 +15,7 @@ Source: TD222-27-EN §14.2.3.1, pp.2912–2929. Verify installed interface if it
 | TP | IN:BOOL, PT:TIME | Q:BOOL, ET:TIME | 14.2.3.1.7.4 p.2929 |
 
 ## Edge detection
-Do not import generic CLK/Q pin assumptions from another PLC. The V5.00 Standard.lib manual uses S1/Q0. One instance per independently sampled signal; call each scan consistently.
+The V5.00 manual example uses S1/Q0. Use CLK/Q only when the installed declaration specifies it. Do not mix profiles or infer a version from a pin name. One instance per independently sampled signal; call each scan consistently.
 ```st
 VAR
     StartEdge : R_TRIG;  (* 입력 상승엣지 검출용 인스턴스 *)

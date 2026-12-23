@@ -21,3 +21,7 @@
 6. 검증 결과: static findings, actual compile status, test cases and pending hardware checks
 
 Use file-specific reports for .st/.gvl/.dt when requested and a separate process/dependency document. Use original technical names and Korean descriptions, with variable units and assumptions.
+
+## Edge detector checks
+
+Use --edge-pins s1 for S1/Q0 or --edge-pins clk for CLK/Q after checking the installed R_TRIG and F_TRIG declarations. Default auto checks consistency per instance without identifying the library version. If the two block types differ, use auto and verify each declaration. The advisory scan handles simple local names and simple array indexing. Verify qualified names, nested indexing and shared declarations separately.

@@ -12,6 +12,7 @@ PAIRS={"IF":"END_IF","CASE":"END_CASE","FOR":"END_FOR","WHILE":"END_WHILE",
        "VAR":"END_VAR","VAR_INPUT":"END_VAR","VAR_OUTPUT":"END_VAR",
        "VAR_IN_OUT":"END_VAR","VAR_GLOBAL":"END_VAR","VAR_TEMP":"END_VAR",
        "VAR_EXTERNAL":"END_VAR","VAR_ACCESS":"END_VAR","VAR_CONFIG":"END_VAR"}
+PAIRS.update({k:"END_"+k for k in ("PROGRAM","FUNCTION","FUNCTION_BLOCK")})
 CLOSERS=set(PAIRS.values())
 # Verified common pin evidence. Local project library definitions may differ;
 # unknown members are hints not hard compiler errors.
@@ -66,7 +67,28 @@ def mask(s):
         else:i+=1
     return "".join(out),problems
 
-def review(source):
+def review(source,edge_pins="auto"):
+    # Select a consistent input/output pair per instance. Never infer a library version.
+    profiles={"s1":("S1","Q0"),"clk":("CLK","Q")}
+    allowed=set(profiles) if edge_pins=="auto" else {edge_pins}
+    selected={}
+    def check_pin(match,kind,pin,side,offset):
+        pin=pin.upper()
+        if kind in ("R_TRIG","F_TRIG"):
+            key=match[1].casefold()
+            valid={k for k in allowed if (pin in profiles[k] if side is None else pin==profiles[k][side])}
+            if valid:
+                if not selected.get(key,allowed) & valid:
+                    issues.append((offset,f"{kind} {match[1]} mixes edge pin profiles; verify .pli"))
+                else:
+                    selected[key]=valid
+                return
+            expected=edge_pins+" edge profile"
+        else:
+            if pin in (PINS[kind][0]|PINS[kind][1] if side is None else PINS[kind][side]):
+                return
+            expected="V5.00 examples"
+        issues.append((offset,f"{kind}.{pin} unexpected name or direction for {expected}; verify .pli"))
     s,issues=mask(source); issues=list(issues)
     stack=[]; brackets=[]
     for m in re.finditer(r"[A-Za-z_]\w*|[()\[\]]",s):
@@ -95,7 +117,7 @@ def review(source):
     # Simple declarations only, intentionally don't attempt global or qualified symbols.
     instances={}
     int_types={}
-    for m in re.finditer(r"(?im)^\s*([A-Za-z_]\w*)\s*:\s*([A-Za-z_]\w*)\s*(?:;|:=)",s):
+    for m in re.finditer(r"(?im)^\s*([A-Za-z_]\w*)\s*:\s*(?:ARRAY\s*\[[^\]]+\]\s*OF\s+)?([A-Za-z_]\w*)\s*(?:;|:=)",s):
         if m[2].upper() in PINS:instances[m[1].casefold()]=m[2].upper()
         if m[2].upper() in {"SINT","USINT","INT","UINT","DINT","UDINT"}:
             int_types[m[1].casefold()]=m[2].upper()
@@ -109,11 +131,10 @@ def review(source):
             issues.append((m.start(),f"NOT direct {kind} operand; manual §14.2.2.3 permits BOOL/BYTE/WORD/DWORD"))
     for m in re.finditer(r"(?:/|\bMOD\b)\s*0\b(?![.#eE])",s,re.I):
         issues.append((m.start(),"Literal zero divisor; review exception and fault handling"))
-    for m in re.finditer(r"\b([A-Za-z_]\w*)\s*\.\s*([A-Za-z_]\w*)",s):
+    for m in re.finditer(r"\b([A-Za-z_]\w*)(?:\s*\[[^\]]+\])?\s*\.\s*([A-Za-z_]\w*)",s):
         kind=instances.get(m[1].casefold())
-        if kind and m[2].upper() not in PINS[kind][0]|PINS[kind][1]:
-            issues.append((m.start(),f"{kind}.{m[2]} absent from reviewed V5.00 example pins; verify .pli"))
-    for m in re.finditer(r"\b([A-Za-z_]\w*)\s*\(",s):
+        if kind:check_pin(m,kind,m[2],None,m.start())
+    for m in re.finditer(r"\b([A-Za-z_]\w*)(?:\s*\[[^\]]+\])?\s*\(",s):
         kind=instances.get(m[1].casefold())
         if not kind:continue
         depth=1;st=m.end();pos=st;parts=[]
@@ -127,9 +148,7 @@ def review(source):
         for offset,part in parts:
             n=re.match(r"\s*([A-Za-z_]\w*)\s*(:=|=>)",part)
             if not n:continue
-            pins=PINS[kind][0] if n[2]==":=" else PINS[kind][1]
-            if n[1].upper() not in pins:
-                issues.append((offset,f"{kind} {n[2]} pin {n[1]} not in V5.00 reviewed examples; verify .pli"))
+            check_pin(m,kind,n[1],0 if n[2]==":=" else 1,offset+n.start(1))
     return sorted((source.count("\n",0,offset)+1,msg) for offset,msg in issues)
 
 def main():
@@ -137,6 +156,8 @@ def main():
     p.add_argument("path",type=Path)
     p.add_argument("--encoding",default="auto",help="auto=Unicode BOM/UTF-8; e.g. cp949 for legacy files")
     p.add_argument("--include-generated",action="store_true")
+    p.add_argument("--edge-pins",choices=("auto","s1","clk"),default="auto",
+                   help="R_TRIG/F_TRIG: auto checks pair consistency per instance; s1=S1/Q0, clk=CLK/Q")
     a=p.parse_args()
     if a.path.is_file():
         files=[a.path] if a.path.suffix.lower() in SUFFIXES else []
@@ -148,7 +169,7 @@ def main():
         print("No .st/.gvl/.dt files found.",file=sys.stderr);return 2
     total=0;failed=0
     for f in files:
-        try: findings=review(read_source(f,a.encoding))
+        try: findings=review(read_source(f,a.encoding),a.edge_pins)
         except (OSError,UnicodeError,LookupError) as exc:
             print(f"{f}: not reviewed ({exc})");failed+=1;continue
         for line,msg in findings:print(f"{f}:{line}: REVIEW: {msg}")
