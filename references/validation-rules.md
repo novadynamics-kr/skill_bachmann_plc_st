@@ -1,6 +1,8 @@
 # Validation and output
 
 ## Check before delivery
+
+- Never use `s` or `S` as a variable name in Bachmann ST, including input/output parameters and temporary variables. The compiler reports "'s' is a keyword and cannot be used as a name". Use a descriptive identifier such as `sumVal` or `pivotVal`. This applies to the whole identifier only.
 - Identify relevant source and installed library versions; use exact function/FB declaration. A catalog candidate alone is not enough to prove a complete signature. If no declaration is available, mark unresolved parameters clearly.
 - Check variable visibility, scope, declaration/data type, initialized state, array bounds, string capacity, typed literals and conversion/cast compatibility. Reject relying on unverified 64-bit or vendor-specific constructs.
 - Check assignment and comparison syntax, matched IF/CASE/FOR/WHILE/REPEAT and declaration blocks, function return assignments, FB instance persistence, parameters, outputs. General IEC control flow syntax is a baseline, not fully evidenced by this chapter; verify on target.

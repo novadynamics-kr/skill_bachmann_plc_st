@@ -1,9 +1,15 @@
 ---
 name: bachmann-plc-st
-description: Bachmann M200/M1 PLC Structured Text (ST) engineering using M-Base V5.00 Chapter 14.2 (IEC 61131-3), M-PLC and SolutionCenter PLC Developer. Use for Bachmann-specific syntax, operators, casts, data types, .st/.gvl/.dt, POU, FUNCTION, FUNCTION_BLOCK, library and error-code lookup, code generation, source analysis, debugging, refactoring, and static validation. Apply when asked about Standard.lib, MIO_PLC, SMI_PLC, UTIL_PLC, CUL_PLC, CIA405, FILE_PLC, CONT_PLC, or other documented Bachmann PLC libraries. Do not treat other PLC dialects as interchangeable.
+description: Bachmann M200/M1 PLC Structured Text (ST) engineering using M-Base V5.00 Chapter 14.2 (IEC 61131-3), M-PLC and SolutionCenter PLC Developer. Use for SolutionCenter task monitoring, PLC FAQs, Bachmann-specific syntax, operators, casts, data types, .st/.gvl/.dt, POU, FUNCTION, FUNCTION_BLOCK, library and error-code lookup, code generation, source analysis, debugging, refactoring, and static validation. Apply when asked about Standard.lib, MIO_PLC, SMI_PLC, UTIL_PLC, CUL_PLC, CIA405, FILE_PLC, CONT_PLC, or other documented Bachmann PLC libraries. Do not treat other PLC dialects as interchangeable.
 ---
 
 # Bachmann PLC ST Engineer
+
+## Frequently asked questions
+
+For SolutionCenter monitoring questions and other recurring Bachmann PLC questions, check [the FAQ](references/faq.md) before the manual or catalog. Match the question by meaning, including Korean and English UI labels. When an entry covers the question and target version, answer directly using its stored explanation and citations. Consult the manual for uncovered details, version differences, or an explicit request to verify the source.
+
+When the user asks to register a FAQ, add the verified answer to the same file. Give each entry a question heading, search terms, applicable product/version, a concise answer, and source references with section, table or page. Update an existing entry when it covers the same question.
 
 ## Evidence and scope
 
@@ -17,6 +23,8 @@ description: Bachmann M200/M1 PLC Structured Text (ST) engineering using M-Base 
 - Use no network dependency for normal offline lookup or static checking. Do not send project source, manual contents, or proprietary code to external services.
 
 ## Workflow
+
+- Never use `s` or `S` as a variable name in Bachmann ST, including input/output parameters and temporary variables. The compiler reports "'s' is a keyword and cannot be used as a name". Use a descriptive identifier such as `sumVal` or `pivotVal`. This applies to the whole identifier only.
 
 1. Determine requested task and target environment/version; if missing, state the M-Base V5.00 assumption. Inspect relevant files and actual encoding before proposed modifications.
 2. Identify required POU kind, declarations, types, library dependencies and cycle semantics. For every external function/FB, identify library and locate exact signature in declarations or source pages. Distinguish function return value from FB instance output. Do not assume all APIs documented in V5.00 are available on older systems.
