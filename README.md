@@ -117,3 +117,9 @@ Order of application:
 - Preserve safety interlocks and fault-handling logic on real equipment. Do not deploy software, force outputs, or control physical equipment without approval.
 - Do not transfer project source code, manuals, or internal technical documentation externally.
 - Report static validation, compilation, and runtime test results separately.
+
+## 6. Major Changes
+
+| Date | Change |
+|---|---|
+| 2026-12-30 | Prohibited and flagged expressions and function calls in declaration initializers. |

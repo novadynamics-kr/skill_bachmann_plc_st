@@ -67,6 +67,17 @@ def mask(s):
         else:i+=1
     return "".join(out),problems
 
+def check_initializers(masked):
+    """Check VAR initializers only. Ignore literal signs, exponents and date separators."""
+    blocks = r"\bVAR(?:_\w+)?\b(.*?)\bEND_VAR\b"
+    operators = r"[*/&<>]|(?<!:)=|\b(?:AND|OR|XOR|NOT|MOD)\b|\b[A-Za-z_]\w*\s*\(|[\w)\]]\s*[+-]"
+    for block in re.finditer(blocks, masked, re.I | re.S):
+        for init in re.finditer(r":=([^;]*);", block[1]):
+            value = re.sub(r"\b(?:D|DATE|DT|DATE_AND_TIME)#\d{4}-\d\d?-\d\d?(?:-\d+:\d+:\d+(?:\.\d+)?)?", "0", init[1], flags=re.I)
+            value = re.sub(r"(?<=\d)[eE][+-](?=\d)", "E", value)
+            if re.search(operators, value, re.I):
+                yield (block.start(1) + init.start(), "Expression in declaration initializer; precompute a literal or assign in executable code")
+
 def review(source,edge_pins="auto"):
     # Select a consistent input/output pair per instance. Never infer a library version.
     profiles={"s1":("S1","Q0"),"clk":("CLK","Q")}
@@ -90,6 +101,7 @@ def review(source,edge_pins="auto"):
             expected="V5.00 examples"
         issues.append((offset,f"{kind}.{pin} unexpected name or direction for {expected}; verify .pli"))
     s,issues=mask(source); issues=list(issues)
+    issues.extend(check_initializers(s))
     stack=[]; brackets=[]
     for m in re.finditer(r"[A-Za-z_]\w*|[()\[\]]",s):
         t=m[0].upper()

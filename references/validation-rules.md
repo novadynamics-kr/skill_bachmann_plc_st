@@ -2,6 +2,8 @@
 
 ## Check before delivery
 
+- Check all variable and constant declaration initializers for expressions. Use precomputed literals for fixed values. The advisory scanner flags common operators and function calls in VAR blocks. Review nested initializers and type declarations manually.
+
 - Never use `s` or `S` as a variable name in Bachmann ST, including input/output parameters and temporary variables. The compiler reports "'s' is a keyword and cannot be used as a name". Use a descriptive identifier such as `sumVal` or `pivotVal`. This applies to the whole identifier only.
 - Identify relevant source and installed library versions; use exact function/FB declaration. A catalog candidate alone is not enough to prove a complete signature. If no declaration is available, mark unresolved parameters clearly.
 - Check variable visibility, scope, declaration/data type, initialized state, array bounds, string capacity, typed literals and conversion/cast compatibility. Reject relying on unverified 64-bit or vendor-specific constructs.
